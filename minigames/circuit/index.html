@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>小车控制板</title><link rel="stylesheet" href="style.css"></head>
+<body><main class="circuit-layout"><section class="board-area" aria-label="接线区域"><div class="board-frame"><div id="boardGrid"></div></div></section>
+<aside class="control-panel"><header><h1>小车控制板</h1><button id="btnHint">提示</button></header>
+<dl class="control-stats"><div><dt>当前 / 最少步数</dt><dd><b id="movesDisplay">0</b> / <b id="parDisplay">0</b></dd></div><div><dt>通电</dt><dd id="poweredCount"></dd></div><div><dt>剩余时间</dt><dd id="timerDisplay">01:00</dd></div><div><dt>剩余机会</dt><dd id="attemptsDisplay">3</dd></div></dl>
+<p id="readyNote">点击旋转线路，连通所有节点。右键或长按可锁定。每次60秒，共三次机会。</p><button id="btnStart">开始调试</button>
+<div id="warningBadge" class="hidden"><span id="warningText"></span></div>
+<span id="levelSubtitle" hidden></span><span id="levelSelector" hidden></span><span id="modeBadge" hidden></span><span id="gridSizeLabel" hidden></span></aside></main>
+<div id="winModal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="resultTitle"><div class="win-card"><h2 id="resultTitle">线路全线贯通</h2><p id="winLevelTitle"></p><p id="winMetrics">用时 <b id="winTime"></b> · 步数 <b id="winMoves"></b> · 最少 <b id="winPar"></b></p><p id="winEfficiencyBadge"></p><button id="btnWinReplay">知道了</button></div></div>
+<div id="toastBox" class="opacity-0" role="status"><span id="toastMsg"></span></div><script src="levels.js"></script><script src="game.js"></script></body></html>

@@ -1,0 +1,215 @@
+
+    :root {
+      --bg-void: #070b14;
+      --bg-panel: #0d1424;
+      --bg-tile: #11192c;
+      --bg-tile-hover: #17223b;
+      --border-subtle: #1e2d4a;
+      --wire-off: #334463;
+      --wire-on: #00f0ff;
+      --wire-on-glow: rgba(0, 240, 255, 0.55);
+      --wire-loop: #ff3b5c;
+      --wire-loop-glow: rgba(255, 59, 92, 0.55);
+      --source-amber: #ffb800;
+      --source-glow: rgba(255, 184, 0, 0.65);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background-color: var(--bg-void);
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(0, 240, 255, 0.07) 0%, transparent 55%),
+        linear-gradient(to right, rgba(30, 45, 74, 0.22) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(30, 45, 74, 0.22) 1px, transparent 1px);
+      background-size: 100% 100%, 32px 32px, 32px 32px;
+      color: #e2e8f0;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* 棋盘网格容器 */
+    .board-frame {
+      background: linear-gradient(145deg, #0c1322, #090e1a);
+      border: 1px solid #1e2d4a;
+      box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    /* 单个电路格子 */
+    .circuit-tile {
+      position: relative;
+      background-color: var(--bg-tile);
+      border: 1px solid rgba(51, 68, 99, 0.45);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background-color 0.18s ease, border-color 0.2s ease, box-shadow 0.25s ease, transform 0.12s ease;
+      overflow: hidden;
+    }
+
+    .circuit-tile:hover {
+      background-color: var(--bg-tile-hover);
+      border-color: rgba(0, 240, 255, 0.35);
+    }
+
+    .circuit-tile:active {
+      transform: scale(0.96);
+    }
+
+    .circuit-tile.is-powered {
+      background: radial-gradient(circle at center, rgba(0, 240, 255, 0.11) 0%, #101b30 85%);
+      border-color: rgba(0, 240, 255, 0.35);
+    }
+
+    .circuit-tile.is-source {
+      background: radial-gradient(circle at center, rgba(255, 184, 0, 0.16) 0%, #131c2e 85%);
+      border-color: rgba(255, 184, 0, 0.5);
+    }
+
+    .circuit-tile.is-loop {
+      background: radial-gradient(circle at center, rgba(255, 59, 92, 0.16) 0%, #1a1220 85%);
+      border-color: rgba(255, 59, 92, 0.55);
+    }
+
+    .circuit-tile.is-locked {
+      background-image: repeating-linear-gradient(
+        -45deg,
+        rgba(255, 255, 255, 0.015),
+        rgba(255, 255, 255, 0.015) 4px,
+        transparent 4px,
+        transparent 8px
+      );
+      border-color: rgba(148, 163, 184, 0.42);
+    }
+
+    /* 提示高亮脉冲 */
+    @keyframes hintPulse {
+      0%, 100% {
+        box-shadow: 0 0 0 2px #ffb800, 0 0 18px rgba(255, 184, 0, 0.7);
+      }
+      50% {
+        box-shadow: 0 0 0 4px #ffb800, 0 0 28px rgba(255, 184, 0, 0.95);
+      }
+    }
+    .circuit-tile.is-hint {
+      animation: hintPulse 0.95s infinite ease-in-out;
+      z-index: 10;
+    }
+
+    /* 锁定抖动反馈 */
+    @keyframes lockShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-3px); }
+      75% { transform: translateX(3px); }
+    }
+    .shake-locked {
+      animation: lockShake 0.22s ease-in-out;
+    }
+
+    /* 旋转层：使用累积角度实现无回弹顺时针 90 度动画 */
+    .rotor {
+      width: 100%;
+      height: 100%;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    /* 电源中心脉冲 */
+    @keyframes sourcePulse {
+      0%, 100% {
+        transform: scale(1);
+        opacity: 0.85;
+      }
+      50% {
+        transform: scale(1.22);
+        opacity: 0.35;
+      }
+    }
+    .source-ring {
+      transform-origin: 50px 50px;
+      animation: sourcePulse 2s infinite ease-in-out;
+    }
+
+    /* 霓虹线条发光滤镜效果 */
+    .glow-cyan {
+      filter: drop-shadow(0 0 4px rgba(0, 240, 255, 0.85));
+    }
+    .glow-amber {
+      filter: drop-shadow(0 0 5px rgba(255, 184, 0, 0.9));
+    }
+    .glow-red {
+      filter: drop-shadow(0 0 5px rgba(255, 59, 92, 0.9));
+    }
+
+    /* 关卡按钮横向滚动隐藏滚动条 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  
+body{margin:0;padding:16px;display:flex;flex-direction:column;align-items:center;gap:12px;font-size:14px}
+header,main,footer{width:100%;max-width:500px}h1{font-size:20px;margin:0}p{margin:6px 0;line-height:1.6}
+button{border:1px solid #334463;border-radius:9px;background:#11192c;color:#dcecf8;padding:10px 12px;cursor:pointer;font:inherit;min-height:40px}
+button:disabled{opacity:.4}button:focus-visible,.circuit-tile:focus-visible{outline:2px solid #ffb800;outline-offset:2px}
+.hidden{display:none!important}.flex{display:flex}.inline-flex{display:inline-flex}.opacity-0{opacity:0}.opacity-100{opacity:1}
+.stats,.tools{display:flex;justify-content:space-between;gap:8px}.stats{margin-top:8px;color:#b4c7d9}.tools>*{flex:1}
+.board-frame{padding:10px;border-radius:16px;aspect-ratio:1;width:100%;margin-top:8px}
+#boardGrid{display:grid;width:100%;height:100%;gap:6px}.circuit-tile{display:flex;align-items:center;justify-content:center;touch-action:manipulation}
+.rotor svg{width:100%;height:100%;display:block;pointer-events:none}.lock-badge{position:absolute;right:3px;top:3px;width:16px;height:16px;background:#17223b;border:1px solid #60758a;border-radius:4px;align-items:center;justify-content:center;pointer-events:none}.lock-badge svg{width:10px;height:10px}
+#warningBadge{font-size:12px;color:#ff94a6}footer{color:#9bb0c7;font-size:12px}#winModal{position:fixed;inset:0;background:#000b;align-items:center;justify-content:center;z-index:50;padding:20px}.win-card{background:#101b30;padding:24px;border:1px solid #00b6ca;border-radius:20px;width:100%;max-width:330px;text-align:center}.win-card h2{font-size:23px;color:#68e7ee}.win-card button{margin-top:12px}
+#toastBox{position:fixed;bottom:14px;padding:10px 16px;background:#203249;border-radius:10px;pointer-events:none;transition:opacity .2s;max-width:90%}
+#winEfficiencyBadge{margin-top:10px;color:#68e7ee}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+html,body{height:100%;min-height:0;width:100%;overflow:hidden}
+body{display:block;padding:12px;margin:0;font-size:14px}
+.circuit-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,.5fr);gap:14px;width:100%;height:100%;max-width:none;min-height:0;min-width:0}
+.board-area{display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;container-type:size}
+.board-frame{width:min(100cqw,100cqh);height:auto;max-height:100%;aspect-ratio:1;padding:8px;margin:0;border-radius:12px}
+#boardGrid{gap:4px}
+.control-panel{align-self:center;min-width:0;max-height:100%;padding:12px;background:#0d1424;border:1px solid #263854;border-radius:12px}
+.control-panel header{display:flex;justify-content:space-between;align-items:center;gap:6px;max-width:none}
+.control-panel h1{font-size:16px}
+.control-panel button{min-height:34px;padding:5px 9px}
+.control-stats{margin:12px 0;display:grid;gap:9px}.control-stats>div{display:flex;justify-content:space-between;gap:6px}.control-stats dt{color:#a6bacd}.control-stats dd{margin:0;color:#e1efff}
+#readyNote{font-size:12px;line-height:1.6;color:#a6bacd}
+#btnStart{width:100%;margin-top:6px}
+#winModal{display:flex}#winModal.hidden{display:none}
+.win-card{max-height:100%;overflow:auto;padding:20px}.win-card h2{font-size:20px}.win-card p{font-size:14px}
+#toastBox{z-index:55;font-size:12px}
+@media(orientation:portrait){
+ .circuit-layout{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:8px}
+ .control-panel{padding:8px;width:100%;align-self:stretch}
+ .control-stats{grid-template-columns:1fr 1fr;gap:4px 12px;margin:6px 0;font-size:12px}
+ .control-panel h1{font-size:14px}
+ #readyNote{margin:4px 0;font-size:11px}#btnStart{min-height:32px;padding:3px 9px}
+}
+
+
+body.mobile-layout .circuit-layout{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:8px}
+body.mobile-layout .control-panel{padding:8px;width:100%;align-self:stretch}
+body.mobile-layout .control-stats{grid-template-columns:1fr 1fr;gap:4px 12px;margin:6px 0;font-size:12px}
+body.mobile-layout .control-panel h1{font-size:14px}
+body.mobile-layout #readyNote{margin:4px 0;font-size:11px}#btnStart{min-height:32px;padding:3px 9px}
+
+
+/* 桌面左侧控制信息、右侧棋盘；给宿主左下角工具留出空间。 */
+.circuit-layout{grid-template-columns:minmax(150px,.5fr) minmax(0,1fr)}
+.control-panel{grid-column:1;grid-row:1;margin-bottom:52px}
+.board-area{grid-column:2;grid-row:1}
+body.mobile-layout .circuit-layout{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+body.mobile-layout .board-area{grid-column:1;grid-row:1}
+body.mobile-layout .control-panel{grid-column:1;grid-row:2;margin-bottom:48px}
+@media(orientation:portrait){.circuit-layout{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}.board-area{grid-column:1;grid-row:1}.control-panel{grid-column:1;grid-row:2;margin-bottom:48px}}
