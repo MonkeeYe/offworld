@@ -83,6 +83,8 @@ function appTile(name,glyph,color,action=null,badge=''){
 function phone(){
  s.phoneOpened=true;save();
  const p=phonePanel('phone',L.phone,true);
+ // 主动联系入口放在手机首页顶部，避免被应用网格推到折叠区域下方。
+ if(s.tasksUnlocked&&!s.momUpdates.length)p.append(b('给妈妈发消息',sendMomUpdate,'phone-proactive-entry'));
  const time=el('div','','phone-time-block');
  time.append(clockLabel('time','div','phone-time'),clockLabel('date','div','phone-date'));p.append(time);
  const news=el('section','','phone-news');
@@ -101,7 +103,6 @@ function phone(){
   grid.append(tile);
  }
  p.append(grid);
- if(s.tasksUnlocked&&!s.momUpdates.length)p.append(b('给妈妈发消息',sendMomUpdate,'phone-proactive-entry'));
  const dock=el('div','','phone-dock');
  for(const a of [['电话','☎','#42b86e'],['浏览器','◎','#5a9ed4'],['音乐','♫','#d84b62'],['相机','◉','#59636d']])dock.append(appTile(a[0],a[1],a[2]));
  p.append(dock);

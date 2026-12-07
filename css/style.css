@@ -490,7 +490,7 @@ main{width:100%;max-width:1920px;padding:clamp(10px,1.5vw,24px)}
 .task-group .task-item{border:1px solid var(--line);border-radius:8px;margin:12px 0 0;padding:12px}
 .task-group .task-item small{line-height:1.8}
 .inspection-view .task-group .task-item{margin-top:12px}
-.phone-home .phone-proactive-entry{position:relative;z-index:2;flex:none;margin:8px 0 0;min-height:34px;padding:6px;background:#edf5f1;color:#254237;border-color:#c3d6cd;font-size:12px;line-height:1.4}
+.phone-home .phone-proactive-entry{position:sticky;top:0;z-index:4;flex:none;margin:0 0 8px;min-height:34px;padding:6px;background:#edf5f1;color:#254237;border-color:#c3d6cd;font-size:12px;line-height:1.4}
 @media(max-width:820px){.screen-intro>.dialogue-panel{height:400px}}
 
 /* 可探索区域为独立查看模式，关闭后恢复现场，不消耗剧情提示。 */
@@ -539,6 +539,9 @@ main{width:100%;max-width:1920px;padding:clamp(10px,1.5vw,24px)}
  .room-artboard{position:relative;left:auto;top:auto;height:auto;aspect-ratio:auto;transform:none}
  .room-artboard .scene-image{width:100%;height:auto;object-fit:contain}
  .scene-visual{height:clamp(360px,65svh,560px);min-height:0;aspect-ratio:auto;container-type:inline-size}
+ .scene-visual:is([data-content="window"],[data-content="books"],[data-content="stamp"],[data-content="car"]):not(.inspection-open){height:auto;min-height:0;aspect-ratio:auto}
+ .scene-visual:is([data-content="window"],[data-content="books"],[data-content="stamp"],[data-content="car"])>.scene-figure{height:auto}
+ .scene-visual:is([data-content="window"],[data-content="books"],[data-content="stamp"],[data-content="car"])>.scene-figure>.scene-detail-image{height:auto;max-height:none;width:100%}
  .scene-visual[data-content="computer"]{height:auto;min-height:0;aspect-ratio:auto}
  .computer-image-map{position:relative;inset:auto;top:auto;height:auto;aspect-ratio:auto;transform:none}
  .computer-image-map .scene-figure{height:auto}
