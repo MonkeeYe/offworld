@@ -101,7 +101,7 @@ function phone(){
   grid.append(tile);
  }
  p.append(grid);
- if(s.tasksUnlocked)p.append(b('给妈妈发消息',sendMomUpdate,'phone-proactive-entry'));
+ if(s.tasksUnlocked&&!s.momUpdates.length)p.append(b('给妈妈发消息',sendMomUpdate,'phone-proactive-entry'));
  const dock=el('div','','phone-dock');
  for(const a of [['电话','☎','#42b86e'],['浏览器','◎','#5a9ed4'],['音乐','♫','#d84b62'],['相机','◉','#59636d']])dock.append(appTile(a[0],a[1],a[2]));
  p.append(dock);
@@ -284,7 +284,7 @@ function confirmJob(i){
   try{
    if(typeof Cloud!=='undefined'&&Cloud.enabled){await Cloud.submit(i);ending()}
    else{s.job=i;s.ending=i;save();ending()}
-  }catch(error){if(typeof Cloud!=='undefined')Cloud.fail(error);message.textContent=error.message+' 本次未显示投递成功，可稍后重试或在“我的存档”中查看云端记录。'}
+  }catch(error){if(typeof Cloud!=='undefined')Cloud.fail(error);message.textContent=error.message+' 本次未显示投递成功，可稍后重试或在“续玩”中查看云端进度。'}
   finally{submit.disabled=false}
  },'primary');
  p.append(b(L.prepare,()=>job(i)),submit,message);
@@ -307,9 +307,10 @@ function momUpdateChoices(){
  return choices;
 }
 function sendMomUpdate(){
- if(!s.tasksUnlocked)return;
+ if(!s.tasksUnlocked||s.momUpdates.length)return;
  interactionDialog('给妈妈说说近况',dialog=>{
   for(const text of momUpdateChoices())dialog.append(b(text,()=>{
+   if(s.momUpdates.length){dialog.close();return}
    s.momUpdates.push({text,time:syncGameClock()});save();dialog.close();mom();
    const guide=$('phone-guide');if(guide)add(guide,el('p','近况已经告诉妈妈了。','highlight'));
   },'intro-choice'));

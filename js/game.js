@@ -1,6 +1,6 @@
 // 第一幕主程序。探索与薪资规则见 progress.js，独立小游戏连接见 minigame-bridge.js。
 const L=T.labels,$=id=>document.getElementById(id),key='offworld110';
-const fresh=()=>({schemaVersion:1,build:'1.1.0',playerName:'林沐',nameConfirmed:false,hintsUsed:0,circuitAttempts:0,gameTimeMs:GAME_START_MS,chatTimes:{},requiredReadyNotified:false,requiredReadyPending:false,momUpdates:[],intro:false,found:{},books:[],mom:-1,momReadCount:0,momDeferred:false,taskIntroSeen:false,momReplySent:false,momRepliesReceived:0,tasksUnlocked:false,phoneOpened:false,car:false,carAttempted:false,carBest:null,job:null,archive:false,stamp:false,ending:null});
+const fresh=()=>({schemaVersion:1,build:'1.1.0',playerName:'林沐',nameConfirmed:false,hintsUsed:0,hintsSeen:[],circuitAttempts:0,gameTimeMs:GAME_START_MS,chatTimes:{},requiredReadyNotified:false,requiredReadyPending:false,momUpdates:[],intro:false,found:{},books:[],mom:-1,momReadCount:0,momDeferred:false,taskIntroSeen:false,momReplySent:false,momRepliesReceived:0,tasksUnlocked:false,phoneOpened:false,car:false,carAttempted:false,carBest:null,job:null,archive:false,stamp:false,ending:null});
 let s=fresh(),storageOK=true;
 try{
  const v=JSON.parse(localStorage.getItem(key)||localStorage.getItem('offworld103'));
@@ -223,14 +223,12 @@ function ending(){
  add(p,el('p','Chapter 01｜毕业之前','muted'));
  if(typeof Cloud!=='undefined')Cloud.receiptView(p);
  else add(p,el('h2','地外掘金已收到你的简历'),el('p','当前是本机试玩，尚未连接云端。'));
- p.append(b(L.export,exportSave));
 }
 function careerEnding(i){
  const j=T.jobs[i],e=screen('ending',''),p=el('section','','end career-ending');e.append(p);
  add(p,el('p','Chapter 01｜毕业之前','muted'),el('h2','投递成功'),el('h3',j.company),el('p',j.role),el('p',j.ending),el('p','这条路往前走十年，也许会过上这样的生活。','muted'));
  p.append(b('生成求职卡片',()=>showCareerCard(i),'primary generate-career-card'));
- const backup=document.createElement('details');backup.className='ending-backup';
- backup.append(el('summary','个人存档备份'),el('p',L.saveNote,'muted'),b(L.export,exportSave));p.append(backup);
+
 }
 function showCareerCard(i){
  if(i!==0&&i!==1)return;
@@ -249,7 +247,7 @@ function showCareerCard(i){
  });
  dialog.querySelector('.dialog-cancel').textContent='关闭';
 }
-function exportSave(){syncGameClock();let blob=new Blob([JSON.stringify({version:'1.1.0',...s},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='U261130-S01-save.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}async function reset(){
+async function reset(){
  if(!confirm('重新开始会清除本轮所有进度、简历、投递申请及对应面试通知，需要重新投递。你的续玩身份和已分配的固定求职编号会保留。确定重新开始吗？'))return;
  try{
   if(typeof Cloud!=='undefined')await Cloud.restart();

@@ -502,7 +502,6 @@ main{width:100%;max-width:1920px;padding:clamp(10px,1.5vw,24px)}
 .is-exploration-preview .spot:hover{background:transparent!important}
 @keyframes explorationGlow{0%,100%{opacity:.45;box-shadow:0 0 0 0 #b6e6f550}50%{opacity:1;box-shadow:0 0 0 8px #b6e6f500,0 0 22px #b6e6f566}}
 .career-ending .generate-career-card{display:block;width:min(100%,320px);margin:28px auto 12px}
-.ending-backup{margin-top:24px;color:var(--muted)}.ending-backup summary{cursor:pointer;font-size:14px}.ending-backup button{margin-top:8px}
 .career-card-dialog{width:min(600px,calc(100% - 24px));padding:18px}
 .career-card-image{display:block;width:auto;max-width:100%;height:auto;max-height:68dvh;object-fit:contain;margin:12px auto;user-select:auto;-webkit-touch-callout:default;border-radius:10px}
 .career-card-dialog>.primary{margin-top:12px}
@@ -516,3 +515,51 @@ main{width:100%;max-width:1920px;padding:clamp(10px,1.5vw,24px)}
 .applicant-number{font-size:1.4rem;font-weight:700;letter-spacing:.05em}
 .submission-status:empty{display:none}
 .interaction-dialog input{box-sizing:border-box;max-width:100%;font:inherit;padding:.5rem}
+
+/* 续玩只有一份当前进度；正常入口不展示身份凭证和维护操作。 */
+.continuation-dialog{width:min(480px,calc(100% - 28px));max-height:88dvh;overflow-y:auto;font-size:var(--story-font-size);line-height:1.7}
+.continuation-dialog>button:not(.dialog-cancel){display:block;width:100%;font-size:var(--button-font-size);min-height:44px;margin:12px 0 0}
+.continuation-dialog>.primary{margin:24px 0 0}
+.continuation-dialog>.primary:hover,.continuation-dialog>.primary:focus-visible{background:#e4cca1;color:#182026}
+.continuation-dialog>input{display:block;width:100%;margin:16px 0}
+.continuation-note:empty{display:none}
+.continuation-note{color:var(--accent);overflow-wrap:anywhere}
+.identity-entry{max-width:480px;margin:36px auto;font-size:var(--story-font-size)}
+.identity-entry h2{font-size:20px}
+.identity-entry>button{display:block;width:100%;margin-top:14px;font-size:var(--button-font-size)}
+.identity-entry>.primary{margin-top:24px}
+.identity-entry>.primary:hover,.identity-entry>.primary:focus-visible{background:#e4cca1;color:#182026}
+.continuation-toast{position:fixed;z-index:1000;bottom:24px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);padding:10px 16px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:#e7e9e8;font-size:16px;box-shadow:0 4px 20px #0004}
+.scene-visual[data-content="puzzle"]{min-height:560px}
+
+/* 手机按内容排版；照片、物品、纸张分别处理，不复用桌面固定外框。 */
+@media(max-width:820px){
+ :root{--button-font-size:16px;--story-font-size:16px}
+ .scene{height:auto;min-height:0;aspect-ratio:auto;container-type:inline-size}
+ .room-artboard{position:relative;left:auto;top:auto;height:auto;aspect-ratio:auto;transform:none}
+ .room-artboard .scene-image{width:100%;height:auto;object-fit:contain}
+ .scene-visual{height:clamp(360px,65svh,560px);min-height:0;aspect-ratio:auto;container-type:inline-size}
+ .scene-visual[data-content="computer"]{height:auto;min-height:0;aspect-ratio:auto}
+ .computer-image-map{position:relative;inset:auto;top:auto;height:auto;aspect-ratio:auto;transform:none}
+ .computer-image-map .scene-figure{height:auto}
+ .computer-image-map .scene-detail-image{width:100%;height:auto}
+ .scene-visual[data-content="folder"],.scene-visual[data-content="book"]{height:clamp(400px,70svh,580px)}
+ .scene-visual.document-stage{height:clamp(480px,76svh,740px)}
+ .scene.inspection-open,.scene-visual.inspection-open,.phone-stage.inspection-open{height:clamp(480px,76svh,740px);min-height:0;aspect-ratio:auto}
+ .scene-visual>.paper-document{width:calc(100% - 24px);max-width:none;height:calc(100% - 76px);margin:12px auto;min-width:0}
+ .inspection-view{padding:12px 12px 64px}
+ .inspection-view>.paper-document{width:100%;max-width:none;height:100%;margin:0;min-width:0}
+ .paper-document{font-size:16px;padding:12px;line-height:1.6}
+ .paper-document h2,.paper-document h3,.paper-document p{font-size:16px;line-height:1.6}
+ .paper-pagination button{font-size:16px;line-height:1.4;min-height:40px;padding:5px 8px}
+ .context-panel,.screen-intro>.dialogue-panel{height:auto;min-height:0;max-height:none;overflow:visible}
+ .context-body{flex:none;overflow:visible;padding:14px}
+ .context-help{gap:8px;padding:10px}
+ .context-help button,.scene-operation button{font-size:16px;line-height:1.4;min-height:42px;padding:6px 8px}
+ .scene-tools button{font-size:16px;line-height:1.4;min-height:42px;padding:6px 10px}
+ .scene-operation{padding:12px 10px}
+ .scene-visual[data-content="puzzle"]{height:clamp(660px,92svh,900px);min-height:660px}
+ .continuation-dialog{padding:20px}
+ .continuation-dialog h2{font-size:20px}
+ .transcript-row{grid-template-columns:3.5em minmax(0,1fr) 2em;gap:6px}
+}

@@ -42,7 +42,7 @@ function closeInspection(restoreFocus=true){
  const {stage,overlay,focus,children,body,nodes,scroll}=inspection;
  overlay.querySelectorAll('.paper-document').forEach(paper=>paper.dispose?.());
  if(body&&nodes){body.replaceChildren(...nodes);body.scrollTop=scroll}
- overlay.remove();stage.classList.remove('inspection-host');
+ overlay.remove();stage.classList.remove('inspection-host','inspection-open');
  for(const [child,inert] of children)child.inert=inert;
  inspection=null;syncInspectionControls();
  if(restoreFocus&&focus?.isConnected)focus.focus({preventScroll:true});
@@ -54,6 +54,7 @@ function toggleInspection(kind){
  closeInspection(false);closeAlbumViewer(true);
  const stage=document.querySelector('#screen .scene-visual, #screen .scene, #screen .phone-stage');
  if(!stage)return;
+ stage.classList.add('inspection-open');
  const overlay=el('section','','inspection-view inspection-'+kind);
  overlay.tabIndex=-1;overlay.setAttribute('role','region');overlay.setAttribute('aria-label',kind==='resume'?'个人简历':'今日任务');
  if(kind==='resume'){
@@ -72,7 +73,7 @@ document.addEventListener('keydown',event=>{
 function scenePage(v,title,imageKey=null,again=null){
  const e=screen(v,title);e.classList.add('scene-screen');
  currentSceneAction=again||room;
- const stage=el('section','','scene-visual');e.append(stage);
+ const stage=el('section','','scene-visual');stage.dataset.content=v;e.append(stage);
  if(imageKey)stage.append(sceneImage(imageKey,title));
  const p=panel(e);return {stage,p};
 }
@@ -82,25 +83,25 @@ function sceneImage(key,title){
  box.append(image);return box;
 }
 function explorationHint(){
- const level=Math.min(2,s.hintsUsed);
- if(!s.found.transcript)return [
-  '毕业材料好像都放在桌上的资料袋里，也许能找到用得上的东西。',
-  '桌上电脑旁边的资料袋里，应该放着成绩单。也许可以翻出来看看。',
-  '试试打开桌上的资料袋，再打开成绩单，选“收集成绩单”，教育经历就有依据了。'
- ][level];
- if(!s.found.oldResume)return [
-  '电脑里那份没改完的旧简历，也许可以再打开看看。',
-  '试试电脑桌面上的“旧版简历.docx”，也许能把求职意向写得更具体。',
-  '打开电脑里的旧版简历，选一个想尝试的方向，再确认写入求职意向，也许就能迈出下一步。'
- ][level];
- if(!s.found.selfIntro)return [
-  '翻翻书架上的《三体》或《故事》，说不定能想起自己平时对什么感兴趣。',
-  '读读书架上的《三体》或《故事》，也许能把平时的兴趣整理成一段自我介绍。',
-  '试试打开书架，选《三体》或《故事》，再点击封面，把感想整理进自我介绍。'
- ][level];
- if(!s.car)return '那辆课程设计的小车好像还没调好，也许再试一次，就能把这段经历写得更完整。';
- return '简历已经有了着落，也许可以打开手机里的招聘软件，看看有没有愿意尝试的岗位。';
+ const groups=[
+  {id:'transcript',texts:['毕业材料好像都放在桌上的资料袋里，也许能找到用得上的东西。','桌上电脑旁边的资料袋里，应该放着成绩单。也许可以翻出来看看。','试试打开桌上的资料袋，再打开成绩单，把它收好，教育经历就有依据了。']},
+  {id:'oldResume',texts:['电脑里那份没改完的旧简历，也许可以再打开看看。','试试电脑桌面上的“旧版简历.docx”，也许能把求职意向写得更具体。','打开电脑里的旧版简历，选一个想尝试的方向，再确认写入求职意向，也许就能迈出下一步。']},
+  {id:'selfIntro',texts:['翻翻书架上的《三体》或《故事》，说不定能想起自己平时对什么感兴趣。','读读书架上的《三体》或《故事》，也许能把平时的兴趣整理成一段自我介绍。','试试打开书架，选《三体》或《故事》，再点击封面，把感想整理进自我介绍。']}
+ ];
+ let pool=groups.filter(group=>!s.found[group.id]).flatMap(group=>group.texts.map((text,i)=>({id:group.id+i,text})));
+ if(!pool.length){
+  pool=[{id:'submit',text:'简历已经准备好了，也许可以打开手机里的招聘软件，看看有没有愿意尝试的岗位。'}];
+  if(!s.found.report)pool.push({id:'report',text:'电脑里那份课程报告，好像还没仔细看完。再打开看看，也许能想起原来的项目。'});
+  if(s.books.length<2)pool.push({id:'books',text:'有几本书很久没翻了，再读一本，也许会想起更多以前的兴趣。'});
+  if(!s.momUpdates.length)pool.push({id:'mom',text:'简历准备得怎么样了？也可以再打开手机，主动跟妈妈说说近况。'});
+  if(!s.stamp)pool.push({id:'stamp',text:'以前刻的橡皮章还在，要不要再印一次？'});
+  if(!s.car&&s.circuitAttempts<3)pool.push({id:'car',text:'那辆课程设计的小车好像还没调好，也许再试一次，就能把这段经历写得更完整。'});
+ }
+ const seen=Array.isArray(s.hintsSeen)?s.hintsSeen:[];
+ const unused=pool.filter(hint=>!seen.includes(hint.id));const choices=unused.length?unused:pool;
+ const hint=choices[Math.floor(Math.random()*choices.length)];s.hintsSeen=[...seen,hint.id];return hint.text;
 }
+
 function materialComplete(id,body){
  if(!requiredTasks.some(task=>task.id===id))return;
  s.found[id]=true;
@@ -127,6 +128,7 @@ function watchSceneLayout(){
  mountSceneTools();
  if(typeof ResizeObserver==='undefined')return;
  const root=$('screen'),stage=root.querySelector('.scene-visual, .scene, .phone-stage');if(!stage)return;
+ stage.classList.toggle('document-stage',Array.from(stage.children).some(child=>child.classList.contains('paper-document')));
  const observer=new ResizeObserver(()=>{root.style.setProperty('--frame-height',stage.getBoundingClientRect().height+'px')});
  observer.observe(stage);sceneUIObservers.push(observer);
 }
@@ -139,7 +141,7 @@ function mountSceneTools(){
   button.append(el('span','打开'+label,'tool-label'));tools.append(button);
  }
  const stage=root.querySelector('.scene-visual, .scene, .phone-stage');stage.append(tools);
- if(stage.querySelector('.spot, .object-action')){
+ if(['room','computer'].includes(view)&&stage.querySelector('.spot')){
   const toggle=b('显示可探索区域',()=>toggleExplorationPreview(stage,toggle),'exploration-toggle');
   toggle.setAttribute('aria-pressed','false');stage.append(toggle);
  }
@@ -178,7 +180,7 @@ function bindObjectAction(stage,label,action){
 }
 function sceneControls(body){return body.closest('.context-panel')?.querySelector('.scene-operation')||body}
 function sceneAction(body,button){sceneControls(body).append(button);return button}
-function hintButtonText(){return s.hintsUsed>=3?'提示已用完':'获得提示（剩余'+(3-s.hintsUsed)+'次）'}
+function hintButtonText(){return s.hintsUsed>=3?'提示已用完':'获得提示（'+(3-s.hintsUsed)+'）'}
 function confirmHint(button,output){
  if(s.hintsUsed>=3||document.querySelector('.hint-dialog'))return;
  const dialog=el('dialog','','task-introduction hint-dialog');dialog.setAttribute('aria-label','使用提示');

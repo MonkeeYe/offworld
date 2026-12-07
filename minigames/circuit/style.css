@@ -213,3 +213,22 @@ body.mobile-layout .circuit-layout{grid-template-columns:minmax(0,1fr);grid-temp
 body.mobile-layout .board-area{grid-column:1;grid-row:1}
 body.mobile-layout .control-panel{grid-column:1;grid-row:2;margin-bottom:48px}
 @media(orientation:portrait){.circuit-layout{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}.board-area{grid-column:1;grid-row:1}.control-panel{grid-column:1;grid-row:2;margin-bottom:48px}}
+
+/* 与宿主游戏共用视觉规格；iframe 不会继承主页面的字体。 */
+:root{--game-button-font:18px;--game-text-font:18px}
+body{font-size:var(--game-text-font);line-height:1.6}
+.circuit-layout{grid-template-columns:minmax(190px,.6fr) minmax(0,1fr)}
+.control-panel{padding:12px;background:#1c2b34;border-color:#465861}
+.control-panel h1{font-size:var(--game-text-font)}
+.control-panel button,.control-panel #btnStart,body.mobile-layout .control-panel #btnStart{font-size:var(--game-button-font);font-family:inherit;line-height:1.4;min-height:44px;padding:7px 12px;border:1px solid #51636a;border-radius:8px;background:#263942;color:#e7e9e8}
+.control-panel #btnStart,body.mobile-layout .control-panel #btnStart{background:#d8bd83;color:#182026;font-weight:650}
+.control-stats,#readyNote,#toastBox,.win-card p{font-size:var(--game-text-font);line-height:1.6}
+.control-stats{gap:8px}
+#readyNote{margin:8px 0}
+.win-card button{font-size:var(--game-button-font)}
+body.mobile-layout{--game-button-font:16px;--game-text-font:16px}
+body.mobile-layout .circuit-layout{grid-template-columns:minmax(0,1fr);gap:10px}
+body.mobile-layout .control-panel{padding:12px}
+body.mobile-layout .control-panel h1,body.mobile-layout .control-stats,body.mobile-layout #readyNote{font-size:16px;line-height:1.6}
+body.mobile-layout .control-stats{gap:6px 12px}
+@media(orientation:portrait){.circuit-layout{grid-template-columns:minmax(0,1fr)}}
